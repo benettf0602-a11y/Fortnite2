@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FORTNITE 2</title>
+<style>
+*{box-sizing:border-box;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0f2a;font-family:'Segoe UI',Arial,sans-serif;color:#fff}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.fn{font-family:'Arial Black','Segoe UI Black',Impact,sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.5px}
+.btn{cursor:pointer;border:0;padding:14px 22px;font-size:22px;color:#1a1200;background:linear-gradient(#ffe45a,#ffb800);border-radius:2px;box-shadow:0 4px 0 #a56b00;transition:.08s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a56b00}
+.btn.sec{background:linear-gradient(#7d8cff,#4a54e8);color:#fff;box-shadow:0 4px 0 #262c9a;font-size:17px;padding:10px 16px}
+.btn[disabled]{filter:grayscale(1) brightness(.7);cursor:wait}
+.input{background:#0d0f3acc;border:2px solid #6c78ff;color:#fff;padding:10px 12px;font-size:16px;border-radius:2px;font-weight:700;outline:none;width:100%}
+/* ================= LOBBI ================= */
+#menu{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 70% 20%,#4b2cc9 0%,#1b1b6b 45%,#0b0f2a 100%)}
+#menu.ready{background:linear-gradient(#0000 60%,#0006)}
+#ltop{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;background:linear-gradient(#0a1030f2,#0a1030cc)}
+#logo{height:100%;display:flex;align-items:center;padding:0 26px 0 18px;font-size:30px;color:#fff;background:#0a0e2a;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);text-shadow:2px 2px 0 #3a2aa8}
+#logo b{color:#ffe14a;margin-left:6px}
+#nav{display:flex;margin-left:24px;gap:3px;height:100%;align-items:flex-end}
+#nav div{padding:0 22px;height:34px;line-height:34px;font-weight:800;font-size:15px;background:#ffffff1c;cursor:pointer;color:#e8ecff;letter-spacing:.4px}
+#nav div:hover{background:#ffffff34}
+#nav div.on{background:#ffe21a;color:#14161f}
+#ltr{margin-left:auto;display:flex;gap:10px;padding-right:16px}
+.pill{border:2px solid #7fa1ff;padding:6px 14px;font-weight:800;background:#0a1030cc;font-size:15px;display:flex;align-items:center;gap:8px}
+.pill i{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(#cfe6ff,#5a8fff);box-shadow:0 0 0 2px #fff6 inset}
+#lbody{position:absolute;inset:54px 0 44px 0;pointer-events:none}
+#lbody>*{pointer-events:auto}
+.panel{background:#2d3550c8;backdrop-filter:blur(2px)}
+#season{position:absolute;left:20px;top:20px;width:310px}
+#season .hd{padding:6px 12px;font-weight:900;font-size:21px;background:#1d2338;font-style:italic;letter-spacing:.5px}
+#season .lv{display:flex;gap:14px;padding:14px 16px;align-items:center}
+#season .shield{width:70px;height:92px;background:linear-gradient(#bfe6ff,#6fb4ff);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);position:relative;flex:none}
+#season .shield::after{content:'';position:absolute;inset:8px;background:linear-gradient(#e6f6ff,#8ec8ff);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+#season .lvt{flex:1;font-weight:900;font-size:30px}#season .lvt small{font-size:14px;color:#cdd6f8;letter-spacing:1px;display:block}
+.xpbar{height:8px;background:#0a0e20;margin-top:4px}.xpbar div{height:100%;background:#ffe14a;width:0}
+#season .bp{background:#77602a;padding:9px 12px;font-size:13px;font-weight:700;display:flex;gap:10px;align-items:center;color:#ffe9a8}
+#season .fp{background:#3d4a62;padding:10px 12px;font-size:13px;font-weight:800;display:flex;justify-content:space-between;color:#dbe4ff}
+#daily{margin-top:0}#daily .hd{font-size:15px;padding:6px 12px;background:#1d2338;font-weight:900;letter-spacing:.6px}
+.chl{padding:8px 12px 6px;font-size:14px;border-bottom:1px solid #ffffff12}
+.chl .r{display:flex;justify-content:space-between;color:#e6ecff}.chl .bar2{height:6px;background:#0a0e20;margin-top:6px}.chl .bar2 div{height:100%;background:#8ee63a}
+.chl .xp{color:#c5f06a;font-weight:800;font-size:13px}
+#friend{position:absolute;right:20px;top:20px;width:214px;padding:12px 14px;background:linear-gradient(#58e87e,#2fcf62);color:#052a12;font-weight:900;font-size:18px;cursor:pointer;display:flex;gap:10px;align-items:center;font-style:italic;text-transform:uppercase;box-shadow:0 4px 0 #1a7d3a}
+#friend:hover{filter:brightness(1.08)}
+#plbox{position:absolute;right:20px;bottom:12px;width:278px}
+#newmode{display:inline-block;background:linear-gradient(#ff5b6b,#e0243c);padding:4px 14px;font-weight:900;font-size:14px;font-style:italic;margin-left:70px;transform:translateY(6px);position:relative;z-index:1;box-shadow:0 3px 0 #7a1020;border:2px solid #ffffff88}
+#modebox{background:#4a5275e0;border:3px solid #cfd8ff;padding:14px;text-align:center}
+#modebox .mt{font-size:30px;font-weight:900;font-style:italic;letter-spacing:.5px;line-height:1}
+#modebox .ms{font-size:13px;letter-spacing:2px;color:#dfe6ff;margin-top:6px;font-weight:800}
+#modetoggle{display:flex;gap:4px;margin-top:10px}#modetoggle div{flex:1;padding:6px;background:#0a1030a0;font-size:12px;font-weight:800;cursor:pointer;border:1px solid #fff3}#modetoggle div.on{background:#ffe21a;color:#14161f}
+#codebox{margin-top:8px;display:none}
+#play{display:block;width:100%;margin-top:6px;padding:18px 0;font-size:44px;font-weight:900;background:linear-gradient(#fff04a,#ffdd10);color:#17171f;box-shadow:0 5px 0 #a58200;border:3px solid #ffffffaa;border-radius:0;transform:skewX(-6deg)}
+#play[disabled]{font-size:24px;padding:28px 0}
+#loadwrap{position:absolute;left:0;right:0;bottom:0;height:5px;background:#0006}#loadbar{height:100%;width:0;background:linear-gradient(90deg,#41e0ff,#7dff6a)}
+#loadtxt{position:absolute;left:20px;bottom:10px;font-size:12px;opacity:.85}
+#lname{position:absolute;left:50%;top:16%;transform:translateX(-50%);text-align:center;pointer-events:none;font-weight:800;font-size:17px;text-shadow:0 2px 3px #000}
+#lname span{display:block;color:#ff6b6b;font-size:13px;letter-spacing:1px;font-style:italic}
+#lbot{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;background:#0a1030f0;gap:10px;padding:0 12px;z-index:2}
+#lbot .glob{font-weight:900;font-size:15px;padding-right:12px;border-right:2px solid #fff2}#lbot .gt{color:#8d98c8;font-size:14px}
+#lbot .sp{margin-left:auto;display:flex;gap:8px}
+#lbot .bb{border:2px solid #7f8fd0;padding:5px 16px;color:#c5cffa;font-weight:700;font-size:14px;cursor:pointer;background:#ffffff0c}#lbot .bb:hover{background:#ffffff22}
+#tabpanel{position:absolute;left:350px;right:320px;top:20px;bottom:12px;background:#0b1034e6;border:2px solid #ffffff22;display:none;padding:18px;overflow:auto}
+#tabpanel h2{margin:0 0 12px;font-size:28px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+#tabs div{padding:8px 12px;background:#2a2fa8;cursor:pointer;font-size:13px;font-weight:800;border-radius:2px}
+#tabs div.on{background:#ffd23a;color:#1a1200}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}
+.card{background:#12155a;border-radius:3px;padding:8px;cursor:pointer;border-bottom:5px solid var(--c);position:relative;min-height:74px;font-size:13px;font-weight:700;transition:.08s;display:flex;flex-direction:column;gap:6px}
+.card:hover{transform:translateY(-2px);background:#1b1f7c}.card.eq{outline:3px solid #7dff6a;background:#1f3a7a}
+.card i{display:block;height:26px;border-radius:3px;background:var(--t,#555);box-shadow:inset 0 0 0 2px #0004}.card em{font-size:11px;opacity:.7;font-style:normal}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat div{background:#ffffff12;padding:16px;font-size:14px}.stat b{display:block;font-size:34px;font-style:italic}
+#waitcode{font-size:56px;letter-spacing:8px;color:#ffe14a}
+#help{position:fixed;inset:0;background:#000b;z-index:40;display:none;align-items:center;justify-content:center}
+#help>div{background:#101540;border:2px solid #7f8fd0;padding:24px 32px;font-size:15px;line-height:1.8;max-width:620px}
+#help b{color:#ffe14a}
+#wait{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:30;font-size:34px;text-align:center}
+/* ================= HUD (1920x1080 koordináták, zoommal skálázva) ================= */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none;zoom:var(--z,1)}
+#crosshair{position:absolute;left:50%;top:50%;width:0;height:0}
+#crosshair i{position:absolute;width:9px;height:9px;border:2px solid #fff;filter:drop-shadow(0 0 1px #000)}
+#crosshair .a{left:-14px;top:-14px;border-right:0;border-bottom:0}#crosshair .b{left:5px;top:-14px;border-left:0;border-bottom:0}
+#crosshair .c{left:-14px;top:5px;border-right:0;border-top:0}#crosshair .d{left:5px;top:5px;border-left:0;border-top:0}
+#hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0;transition:opacity .25s}
+#hitm::before,#hitm::after{content:'';position:absolute;left:50%;top:-4px;width:3px;height:42px;background:var(--hc,#fff);transform:translateX(-50%) rotate(45deg)}
+#hitm::after{transform:translateX(-50%) rotate(-45deg)}
+#squad{position:absolute;left:24px;top:30px;font-size:19px;font-weight:600;text-shadow:0 1px 3px #000}
+#squad .row{margin-bottom:18px}#squad .bar3{width:250px;height:9px;background:#0007;margin-top:6px}#squad .bar3 div{height:100%;background:#6ee04c;width:100%;transition:width .2s}
+#squad i{display:inline-block;width:10px;height:10px;background:#3da0ff;transform:rotate(45deg);margin-right:10px}
+#netinfo{position:absolute;left:24px;top:6px;font-size:12px;color:#ffffffaa;text-shadow:0 1px 2px #000}
+#compass{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:880px;height:84px}
+#mini{position:absolute;right:25px;top:25px;width:280px;height:280px;border:2px solid #0008;background:#1c6ea0;box-shadow:0 0 0 2px #fff3}
+#minfo{position:absolute;right:30px;top:318px;display:flex;gap:22px;font-size:25px;font-weight:700;align-items:center;text-shadow:0 1px 3px #000}
+#minfo span{display:flex;gap:9px;align-items:center}
+#minfo i{display:inline-block;width:32px;height:32px;border-radius:50%;background:#7a2fd0;box-shadow:0 0 0 2px #e6b8ff inset}
+#minfo i.p{background:#2a2e3a;box-shadow:0 0 0 2px #fff4 inset}#minfo i.k{background:#2a2e3a;box-shadow:0 0 0 2px #fff4 inset}
+#feed{position:absolute;right:30px;top:372px;display:flex;flex-direction:column;gap:3px;align-items:flex-end;font-weight:800;font-size:16px}
+#feed div{background:#000a;padding:4px 10px;border-radius:2px}
+#banner{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:64px;text-shadow:0 4px 0 #0008,0 0 24px #000;opacity:0;transition:opacity .3s}
+#vitals{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:445px}
+#ammo{text-align:center;font-size:48px;font-weight:300;margin-bottom:6px;text-shadow:0 2px 5px #000;height:58px;letter-spacing:1px}
+#ammo b{font-weight:400}#ammo i{font-style:normal;opacity:.7;margin:0 10px}#ammo .res{opacity:.9}#ammo svg{height:30px;vertical-align:-3px;margin-left:8px;opacity:.9}
+.bar{position:relative;height:28px;background:#0a0d1ec8;overflow:hidden;margin-top:2px;box-shadow:0 2px 6px #0008}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;transition:width .15s}
+#shb{background:linear-gradient(#6fd3ff,#2d8cff)}#hpb{background:linear-gradient(#8bf15a,#46c431)}
+.bar .num{position:relative;font-size:21px;font-weight:700;line-height:28px;padding-left:40px;text-shadow:0 1px 3px #000}.bar .num i{font-style:normal;opacity:.55;margin:0 6px}.bar .num s{text-decoration:none;opacity:.7}
+.bar svg{position:absolute;left:11px;top:4px;height:20px;z-index:1}
+#rcluster{position:absolute;right:30px;bottom:34px;width:490px}
+#mats{display:flex;justify-content:flex-end;gap:0;margin-bottom:26px;margin-right:6px}
+#mats .m{width:62px;text-align:center;font-size:22px;font-weight:700;padding:2px 0;border-right:1px solid #ffffff22;text-shadow:0 2px 4px #000;opacity:.9}#mats .m:last-child{border:0}
+#mats .m svg{display:block;margin:0 auto 4px;height:38px}#mats .m.sel{background:#ffffff26;opacity:1;box-shadow:0 0 0 2px #ffffffcc inset}
+#buildwrap{display:flex;justify-content:flex-end;align-items:flex-end;gap:10px;margin-bottom:14px}
+#qkey{width:42px;height:42px;border:2px solid #fff;border-radius:6px;font-weight:800;font-size:22px;text-align:center;line-height:38px;background:#0006;margin-bottom:2px}
+#bpieces{display:flex;gap:8px}.bp2{width:48px;text-align:center;font-size:16px;font-weight:700;color:#e8ecff}.bp2 .bi{height:48px;margin-top:6px;display:flex;align-items:center;justify-content:center;opacity:.75;border-bottom:2px solid transparent}.bp2.sel .bi{opacity:1;border-bottom-color:#7fd0ff;filter:drop-shadow(0 0 7px #4ab3ff)}.bp2 svg{height:42px}
+#hotbar{display:flex;gap:7px;justify-content:flex-end}
+.sw{width:76px;text-align:center}.sw .k{margin-top:7px;font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;height:22px}
+.slot{position:relative;width:76px;height:76px;background:linear-gradient(0deg,color-mix(in srgb,var(--c,#555) 50%,transparent),#101428c8 82%);border:2px solid #ffffff3a;overflow:hidden;--c:#555}
+.slot.empty{background:#10142899;border-color:#ffffff22}
+.slot.sel{border-color:#fff;background:linear-gradient(0deg,#2d9bff,#0f5fbf 90%);box-shadow:0 0 14px #4ab3ff99}
+.slot img{position:absolute;left:4px;top:4px;width:66px;height:66px;object-fit:contain}
+.slot .q{position:absolute;right:5px;bottom:2px;font-size:19px;font-weight:800;text-shadow:0 1px 3px #000}
+.slot .q small{font-size:12px;opacity:.9;margin-left:2px}
+#prompt{position:absolute;left:50%;bottom:190px;transform:translateX(-50%);background:#000a;padding:8px 18px;font-size:22px;font-weight:700;border-radius:3px;display:none}
+#cast{position:absolute;left:50%;bottom:240px;transform:translateX(-50%);width:300px;display:none;text-align:center;font-weight:800;font-size:18px}
+#cast div{height:10px;background:#0008;margin-top:4px;border:2px solid #000}#cast div i{display:block;height:100%;background:#fff;width:0}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 45%,rgba(255,0,0,.55));opacity:0;transition:opacity .3s}
+#stormfx{position:absolute;inset:0;background:radial-gradient(circle,rgba(150,60,255,.12),rgba(130,40,230,.5));opacity:0;transition:opacity .4s}
+#dmgarrow{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .4s}
+#dmgarrow i{position:absolute;left:-14px;top:-130px;border:14px solid transparent;border-bottom:28px solid #ff3b3b}
+#scope{position:absolute;inset:0;display:none;background:radial-gradient(circle at center,transparent 0,transparent 26vmin,#000 26.3vmin)}
+#scope::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:#000}#scope::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:#000}
+#dnums div{position:absolute;font-weight:900;font-size:28px;text-shadow:0 2px 0 #000;animation:fl 1s ease-out forwards}
+@keyframes fl{0%{transform:translate(0,0) scale(1.3);opacity:1}100%{transform:translate(var(--dx),-80px) scale(.9);opacity:0}}
+/* ================= overlayek ================= */
+#edit{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#0006;z-index:25;pointer-events:auto}
+#egrid{display:grid;grid-template-columns:repeat(3,112px);grid-template-rows:repeat(3,112px);gap:4px;padding:4px;border:3px solid #fff;background:#0008;box-shadow:0 0 40px #4ab3ff88}
+#egrid div{background:linear-gradient(#5db8ff99,#2d78d599);border:2px solid #ffffffcc;cursor:pointer;transition:.06s}#egrid div:hover{filter:brightness(1.3)}
+#egrid div.off{background:linear-gradient(#ff5a5a77,#a02020aa);border-color:#ffb0b0}
+#egrid div.dis{opacity:.2;cursor:not-allowed}
+#inv,#bigmap,#notice,#end{position:fixed;inset:0;display:none;z-index:26;pointer-events:auto}
+#inv{background:#0a0d33ee;padding:50px 80px}#inv h2{margin:0 0 14px}
+#invgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+#invgrid .slot{width:auto;height:120px}#invgrid .slot img{width:100px;height:100px}
+#bigmap{background:#000c;align-items:center;justify-content:center}
+#notice{background:#0008;align-items:center;justify-content:center;font-size:30px;cursor:pointer;text-align:center}
+#end{background:#000c;align-items:center;justify-content:center;flex-direction:column;gap:18px}
+#end h1{font-size:96px;margin:0}.win{color:#ffe14a;text-shadow:0 0 40px #ffb300}.lose{color:#ff6b6b}
+#endstat{display:flex;gap:30px;font-size:20px}#endstat div{background:#ffffff14;padding:12px 22px;text-align:center}#endstat b{display:block;font-size:34px}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<link rel="icon" type="image/png" href="/img/icon-192.png">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu">
+  <div id="ltop">
+    <div id="logo" class="fn">Fortnite<b>2</b></div>
+    <div id="nav"></div>
+    <div id="ltr"><div class="pill"><i></i><span id="vb">0</span></div><div class="pill" id="onl">Online: –</div></div>
+  </div>
+  <div id="lbody">
+    <div id="season" class="panel">
+      <div class="hd">1. SZEZON</div>
+      <div class="lv"><div class="shield"></div><div class="lvt"><small>SZINT</small><span id="lvl">1</span><div class="xpbar"><div id="xpb"></div></div><small id="xpt" style="margin-top:3px;font-size:12px">0 / 500 XP</small></div></div>
+      <div class="bp"><span>★</span><span>Csata-bérlet: minden kozmetikum szabadon felvehető a Raktárban</span></div>
+      <div class="fp"><span>INGYENES SÁV</span><span id="tier">1. fok</span></div>
+      <div id="daily"><div class="hd">NAPI KIHÍVÁSOK</div><div id="dailylist"></div></div>
+    </div>
+    <div id="friend" class="fn"><svg width="26" height="26" viewBox="0 0 24 24" fill="#052a12"><circle cx="9" cy="8" r="4"/><path d="M1 21c0-5 3-8 8-8s8 3 8 8z"/><path d="M19 7v6M16 10h6" stroke="#052a12" stroke-width="2.4" fill="none"/></svg>Barát-kód</div>
+    <div id="lname"><div id="lnm"></div><span>NEM KÉSZ</span></div>
+    <div id="tabpanel"></div>
+    <div id="plbox">
+      <div id="newmode" class="fn">Új mód elérhető!</div>
+      <div id="modebox"><div class="mt fn">1 v 1</div><div class="ms">DÖNTŐ PÁRBAJ</div>
+        <div id="modetoggle"><div class="on" data-m="pub">NYILVÁNOS</div><div data-m="priv">PRIVÁT (KÓD)</div></div>
+        <div id="codebox"><input id="code" class="input" maxlength="8" placeholder="Szobakód (pl. BARAT7)"></div>
+        <input id="name" class="input" maxlength="16" placeholder="Játékosnév" style="margin-top:8px"></div>
+      <button id="play" class="btn fn" disabled>Betöltés…</button>
+    </div>
+  </div>
+  <div id="loadtxt"></div><div id="loadwrap"><div id="loadbar"></div></div>
+  <div id="lbot"><span class="glob">Globális</span><span class="gt" id="gtxt">Kapcsolódás a szerverhez…</span>
+    <div class="sp"><div class="bb" id="bhelp">Irányítás</div><div class="bb" id="bemote">Emote</div><div class="bb" id="bnews">Újdonságok</div></div></div>
+</div>
+
+<div id="wait" class="fn"><div id="waitt">Ellenfélre várunk…</div><div id="waitcode" class="fn"></div><div id="waitn" style="font-size:16px;opacity:.85;font-family:Segoe UI;text-transform:none;font-style:normal"></div><button class="btn sec fn" id="waitx" style="margin-top:10px">Mégse</button></div>
+<div id="help"><div><div class="fn" style="font-size:26px;margin-bottom:8px">Irányítás</div>
+<b>WASD</b> mozgás · <b>Shift</b> sprint · <b>Space</b> ugrás / siklóernyő · <b>Ctrl</b> guggolás<br>
+<b>Bal egér</b> lövés / csákány / építés · <b>Jobb egér</b> célzás · <b>R</b> újratöltés · <b>1–6</b> tárgyak<br>
+<b>Z / F1</b> fal · <b>X / F2</b> padló · <b>C / F3</b> lépcső · <b>V / F4</b> tető · <b>Q</b> építés ki/be · <b>T</b> / görgő anyag<br>
+<b>G</b> szerkesztés · <b>E</b> felvesz / láda / autó · <b>Tab</b> felszerelés · <b>M</b> térkép<br>
+<b>B</b> emote · <b>Y</b> graffiti · <b>F</b> tárgy eldobása<br><div style="margin-top:12px;opacity:.7">Kattints bárhová a bezáráshoz.</div></div></div>
+
+<div id="hud">
+  <div id="scope"></div>
+  <div id="crosshair"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
+  <div id="hitm"></div><div id="dnums"></div>
+  <div id="netinfo"></div>
+  <div id="squad"><div class="row"><i></i><span id="sqname">Játékos</span><div class="bar3"><div id="sqbar"></div></div></div></div>
+  <canvas id="compass" width="1760" height="168"></canvas>
+  <canvas id="mini" width="280" height="280"></canvas>
+  <div id="minfo"><span><i></i><b id="tStorm">0:00</b></span><span><i class="p"></i><b id="tAlive">2</b></span><span><i class="k"></i><b id="tKills">0</b></span></div>
+  <div id="feed"></div>
+  <div id="banner" class="fn"></div>
+  <div id="vitals">
+    <div id="ammo"></div>
+    <div class="bar"><svg viewBox="0 0 24 24" fill="#dfe9ff"><path d="M12 2l9 3v6c0 5-4 9-9 11C7 20 3 16 3 11V5z"/></svg><div class="fill" id="shb" style="width:0"></div><span class="num"><b id="shn">0</b><i>|</i><s>100</s></span></div>
+    <div class="bar"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg><div class="fill" id="hpb" style="width:100%"></div><span class="num"><b id="hpn">100</b><i>|</i><s>100</s></span></div>
+  </div>
+  <div id="rcluster"><div id="mats"></div><div id="buildwrap"><div id="qkey">Q</div><div id="bpieces"></div></div><div id="hotbar"></div></div>
+  <div id="prompt"></div><div id="cast"><span id="castt"></span><div><i id="casti"></i></div></div>
+  <div id="flash"></div><div id="stormfx"></div><div id="dmgarrow"><i></i></div>
+</div>
+
+<div id="edit"><div class="fn" style="font-size:30px">Szerkesztés</div><div id="egrid"></div>
+  <div style="display:flex;gap:10px"><button class="btn sec fn" id="eok">Megerősít (G)</button><button class="btn sec fn" id="ereset">Alaphelyzet</button><button class="btn sec fn" id="ecancel">Mégse (Esc)</button></div>
+  <div style="opacity:.85">Kattints / húzd a cellákon – a piros cellák kitörlődnek (élőben látod a falon)</div></div>
+<div id="inv"><h2 class="fn">Felszerelés</h2><div id="invgrid"></div><div id="invinfo" style="font-size:20px;font-weight:800"></div><div style="margin-top:14px;opacity:.7">Kattints egy tárgyra a kiválasztásához · Jobb klikk: eldobás · Tab: bezár</div></div>
+<div id="bigmap"><canvas id="bigc" width="720" height="720" style="border:4px solid #fff;border-radius:6px"></canvas></div>
+<div id="notice" class="fn"><div>Kattints a folytatáshoz<br><span style="font-size:16px;font-family:Segoe UI;font-style:normal;text-transform:none">(az egér elkapása szükséges)</span></div></div>
+<div id="end"><h1 id="endt" class="fn"></h1><div id="endstat"></div><div id="ends" style="font-size:22px"></div>
+  <div style="display:flex;gap:12px"><button class="btn fn" id="endr">Újra!</button><button class="btn sec fn" id="endb">Lobbi</button></div></div>
+
+<script src="/shared/items.js"></script>
+<script src="/shared/world.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
